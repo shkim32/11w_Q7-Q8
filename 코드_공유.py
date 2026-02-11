@@ -29,10 +29,33 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 
 
 ####### A 작업자 작업 수행 #######
+from sklearn.tree import DecisionTreeClassifier
 
-''' 코드 작성 바랍니다 '''
+# 1. DT 모델 생성
+dt = DecisionTreeClassifier(random_state=42)
 
+# 2. 하이퍼파라미터 그리드 설정
+param_grid_dt = {
+    'criterion': ['gini', 'entropy'],
+    'max_depth': [2, 5],
+    'min_samples_split': [2, 10],
+    'min_samples_leaf': [1, 2, 4]
+}
 
+# 3. GridSearch 수행 (cv=5, accuracy 기준)
+grid_dt = GridSearchCV(dt, param_grid_dt, cv=5, scoring='accuracy')
+grid_dt.fit(X_train, y_train)
+
+# 4. 결과 출력
+print(f"DT Best Params: {grid_dt.best_params_}")
+print(f"DT Best Score: {grid_dt.best_score_}")
+
+# 5. Feature Importance 시각화
+best_dt = grid_dt.best_estimator_
+plt.figure(figsize=(10, 6))
+plt.barh(wine.feature_names, best_dt.feature_importances_)
+plt.title("DT Feature Importance")
+# plt.show() # 필요시 주석 해제
 
 ####### B 작업자 작업 수행 #######
 
