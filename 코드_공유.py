@@ -58,5 +58,29 @@ plt.title("DT Feature Importance")
 # plt.show() # 필요시 주석 해제
 
 ####### B 작업자 작업 수행 #######
+from xgboost import XGBClassifier
 
-''' 코드 작성 바랍니다 '''
+# 1. 모델 생성 (조건: XGBClassifier)
+xgb = XGBClassifier(random_state=42, eval_metric='logloss')
+
+# 2. 하이퍼파라미터 후보 설정
+param_grid_xgb = {
+    'max_depth': [3, 5, 7, 9, 15],
+    'learning_rate': [0.1, 0.01, 0.001],
+    'n_estimators': [50, 100, 200, 300]
+}
+
+# 3. GridSearch 수행 (조건: cv=5, scoring='accuracy')
+grid_xgb = GridSearchCV(xgb, param_grid_xgb, cv=5, scoring='accuracy')
+grid_xgb.fit(X_train, y_train)
+
+# 4. 최적 파라미터 및 점수 출력
+print(f"XGB Best Params: {grid_xgb.best_params_}")
+print(f"XGB Best Score: {grid_xgb.best_score_}")
+
+# 5. Feature Importance 시각화
+best_xgb = grid_xgb.best_estimator_
+plt.figure(figsize=(10, 6))
+plt.barh(wine.feature_names, best_xgb.feature_importances_)
+plt.title("XGB Feature Importance")
+plt.show()
